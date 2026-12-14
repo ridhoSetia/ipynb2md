@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ipynb2md — Notebook & PDF to AI-Friendly Markdown</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="logo">ipynb<span>2md</span></div>
+        <p class="subtitle">Convert Jupyter Notebooks (.ipynb) &amp; PDFs (.pdf) into clean, token-efficient Markdown for AI</p>
+      </div>
+      <button id="themeToggle" class="btn btn-ghost" type="button" aria-label="Toggle theme">
+        <span id="themeIcon">☀️</span>
+      </button>
+    </header>
+
+    <main class="layout">
+      <section class="panel controls-panel">
+        <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload .ipynb or .pdf file">
+          <input id="fileInput" type="file" accept=".ipynb,.pdf,application/json,application/pdf" hidden />
+          <div class="drop-icon">📄</div>
+          <p class="drop-title">Drop your <code>.ipynb</code> or <code>.pdf</code> file here</p>
+          <p class="drop-hint">or click to browse (max 50 MB)</p>
+          <div id="fileBadge" class="file-badge hidden"></div>
+        </div>
+
+        <div class="options-card">
+          <h2>AI Optimization Options</h2>
+
+          <label class="toggle">
+            <input type="checkbox" id="includeHeader" checked />
+            <span>Include document metadata header</span>
+          </label>
+
+          <div id="ipynbOptions">
+            <label class="toggle">
+              <input type="checkbox" id="stripImages" checked />
+              <span>Strip base64 images <small>(saves thousands of tokens)</small></span>
+            </label>
+
+            <label class="toggle">
+              <input type="checkbox" id="includeOutputs" checked />
+              <span>Include cell outputs</span>
+            </label>
+
+            <label class="toggle">
+              <input type="checkbox" id="includeErrors" checked />
+              <span>Include error tracebacks <small>(ANSI stripped)</small></span>
+            </label>
+
+            <label class="toggle">
+              <input type="checkbox" id="includeExecCount" />
+              <span>Include execution numbers <code>[1]</code></span>
+            </label>
+
+            <label class="toggle">
+              <input type="checkbox" id="skipEmpty" checked />
+              <span>Skip empty cells</span>
+            </label>
+
+            <div class="number-field">
+              <label for="maxOutputLines">Max output lines per cell <small>(0 = unlimited)</small></label>
+              <input type="number" id="maxOutputLines" min="0" max="5000" value="80" />
+            </div>
+          </div>
+
+          <div id="pdfOptions" class="hidden">
+            <label class="toggle">
+              <input type="checkbox" id="skipCover" checked />
+              <span>Skip cover page <small>(page 1)</small></span>
+            </label>
+
+            <label class="toggle">
+              <input type="checkbox" id="excludeHeaderFooter" checked />
+              <span>Exclude header &amp; footer</span>
+            </label>
+
+            <label class="toggle">
+              <input type="checkbox" id="includePdfImages" checked />
+              <span>Extract images to <code>images/</code> <small>(linked as img1, img2, …)</small></span>
+            </label>
+
+            <label class="toggle">
+              <input type="checkbox" id="compressImages" checked />
+              <span>Compress images <small>(JPEG, 96 DPI, max 1024px)</small></span>
+            </label>
+
+            <label class="toggle">
+              <input type="checkbox" id="includePageNumbers" />
+              <span>Include page markers <code>&lt;!-- Page N --&gt;</code></span>
+            </label>
+
+            <div class="number-field">
+              <label for="maxPages">Max pages to convert <small>(0 = all pages)</small></label>
+              <input type="number" id="maxPages" min="0" max="5000" value="0" />
+            </div>
+          </div>
+
+          <button id="convertBtn" class="btn btn-primary btn-block" type="button" disabled>
+            Convert
+          </button>
+        </div>
+      </section>
+
+      <section class="panel output-panel">
+        <div class="output-toolbar">
+          <div class="stats-bar" id="statsBar">
+            <span class="stat-pill">Waiting for .ipynb or .pdf…</span>
+          </div>
+          <div class="actions">
+            <button id="copyBtn" class="btn btn-secondary" type="button" disabled>Copy Markdown</button>
+            <button id="downloadBtn" class="btn btn-secondary" type="button" disabled>Download .md</button>
+            <button id="downloadZipBtn" class="btn btn-primary" type="button" disabled>Download .zip</button>
+          </div>
+        </div>
+
+        <div id="errorBanner" class="error-banner hidden" role="alert"></div>
+
+        <div class="editor-wrap">
+          <textarea
+            id="markdownOutput"
+            readonly
+            placeholder="Converted AI-friendly Markdown will appear here..."
+            spellcheck="false"
+          ></textarea>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
